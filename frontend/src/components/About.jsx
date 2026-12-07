@@ -17,10 +17,10 @@ export default function About() {
             About Me
           </h3>
           <p className="text-lg md:text-xl text-slate-300 leading-relaxed font-light mb-6">
-            I am a Software Developer and Tech Enthusiast driven by the mission to build intelligent, real-world solutions. With a strong foundation in the MEAN Stack and Machine Learning, I specialize in developing seamless web applications that leverage the power of Artificial Intelligence.
+            I am a Full-Stack MERN Developer and AI Agent Engineer focused on building scalable, production-ready software. Using the MERN stack (MongoDB, Express.js, React, Node.js), I architect responsive web applications backed by reliable APIs and clean, modular frontend systems.
           </p>
           <p className="text-lg md:text-xl text-slate-300 leading-relaxed font-light">
-            Beyond just writing code, I am deeply interested in Data Analysis, using it to extract actionable insights and drive application logic. I thrive on solving complex technical challenges and am currently looking for an opportunity to contribute my skills in Web Technologies and AI to build innovative, data-driven software that makes a difference.
+            Alongside full-stack engineering, I design and deploy autonomous AI agents, RAG pipelines, and LLM automation workflows using Python, FastAPI, and LangGraph—bridging modern web platforms with intelligent, retrieval-driven capabilities.
           </p>
         </div>
       </div>

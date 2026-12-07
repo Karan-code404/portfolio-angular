@@ -29,18 +29,19 @@ function ParallaxFanCard({
   openLightbox,
   isMobile
 }) {
-  const centerIndex = Math.floor(total / 2);
-  const offset = index - centerIndex; // -2, -1, 0, 1, 2 for 5 cards
+  const centerOffset = (total - 1) / 2;
+  const offset = index - centerOffset;
   const absOffset = Math.abs(offset);
   const isCenter = offset === 0;
+  const isFeatured = Boolean(project.featured) || isCenter;
 
   // Base Fan Geometry constants
-  const baseSpacing = 238; // px
+  const baseSpacing = total > 5 ? 205 : 238; // px
   const baseTranslateX = offset * baseSpacing;
   const baseTranslateY = Math.pow(absOffset, 1.55) * 32; // Parabolic curve
   const baseRotateZ = offset * 5.2; // degrees
-  const baseScale = isCenter ? 1.02 : 1 - absOffset * 0.045;
-  const baseZIndex = 30 - absOffset * 4;
+  const baseScale = isFeatured ? 1.02 : 1 - absOffset * 0.045;
+  const baseZIndex = project.featured ? 34 : 30 - Math.round(absOffset * 4);
 
   // Parallax depth multiplier
   const depthMultiplier = 1 - absOffset * 0.15;
@@ -191,7 +192,7 @@ function ParallaxFanCard({
         className={`w-full h-full rounded-[30px] p-6 sm:p-7 flex flex-col justify-between overflow-hidden relative backdrop-blur-2xl transition-all duration-300 ${
           isThisHovered
             ? 'bg-white border-2 border-cyan-500 shadow-[0_25px_60px_rgba(0,0,0,0.16),0_0_35px_rgba(6,182,212,0.22)]'
-            : (isCenter && hoveredIndex === null)
+            : (isFeatured && hoveredIndex === null)
             ? 'bg-white border-2 border-cyan-500/50 shadow-[0_20px_50px_rgba(0,0,0,0.12),0_0_25px_rgba(6,182,212,0.14)]'
             : 'bg-white/95 border border-slate-200/90 shadow-[0_15px_40px_rgba(0,0,0,0.08),0_1px_3px_rgba(0,0,0,0.05)]'
         }`}
@@ -202,7 +203,7 @@ function ParallaxFanCard({
           style={{
             backgroundColor: isThisHovered 
               ? 'rgba(6, 182, 212, 0.18)' 
-              : (isCenter && hoveredIndex === null) 
+              : (isFeatured && hoveredIndex === null) 
               ? 'rgba(6, 182, 212, 0.10)' 
               : 'transparent'
           }}
@@ -213,7 +214,7 @@ function ParallaxFanCard({
           <div>
             <span 
               className={`inline-block text-[10px] sm:text-[11px] font-mono uppercase tracking-widest font-bold px-2.5 py-0.5 rounded-full border mb-1.5 ${
-                isThisHovered || (isCenter && hoveredIndex === null)
+                isThisHovered || (isFeatured && hoveredIndex === null)
                   ? 'text-cyan-700 bg-cyan-50 border-cyan-300'
                   : 'text-slate-600 bg-slate-100 border-slate-200'
               }`}
@@ -227,7 +228,7 @@ function ParallaxFanCard({
 
           <div 
             className={`w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0 transition-all ${
-              isThisHovered || (isCenter && hoveredIndex === null)
+              isThisHovered || (isFeatured && hoveredIndex === null)
                 ? 'bg-cyan-50 text-cyan-600 border border-cyan-300 shadow-sm' 
                 : 'bg-slate-100 text-slate-600 border border-slate-200'
             }`}
@@ -269,41 +270,47 @@ function ParallaxFanCard({
               </div>
             </>
           ) : (
-            /* Cybernetic fallback banner for packet/telemetry analyzer */
+            /* Cybernetic fallback banner for non-image system cards */
             <div className="w-full h-full flex flex-col items-center justify-center relative bg-gradient-to-br from-cyan-950 via-slate-900 to-teal-950 p-4 text-center">
               <div className="w-12 h-12 rounded-2xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 mb-2 shadow-[0_0_20px_rgba(6,182,212,0.25)]">
-                <Cpu className="w-6 h-6 animate-pulse" />
+                <IconComponent className="w-6 h-6 animate-pulse" />
               </div>
               <span className="text-xs font-mono text-cyan-200 font-bold uppercase tracking-wider">
-                Live Network Telemetry
+                {project.fallbackTitle || 'Live Network Telemetry'}
               </span>
               <span className="text-[10px] font-mono text-slate-300 mt-0.5">
-                Real-Time Inspection Engine
+                {project.fallbackSubtitle || 'Real-Time Inspection Engine'}
               </span>
             </div>
           )}
 
-          {isCenter && hoveredIndex === null && (
+          {isFeatured && hoveredIndex === null && (
             <div className="absolute top-2 right-2 flex items-center gap-1 px-2 py-0.5 rounded-full bg-cyan-950/90 backdrop-blur-md border border-cyan-400 text-cyan-300 text-[9px] font-mono uppercase tracking-wider font-semibold">
               <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping" />
-              <span>Center Focus</span>
+              <span>{project.featured ? 'Featured' : 'Center Focus'}</span>
             </div>
           )}
         </div>
 
-        {/* Highlights / Bullet Points */}
+        {/* Highlights / Description */}
         <div className="relative z-10 space-y-1.5 my-2 flex-grow overflow-hidden">
-          {project.bullets.slice(0, 2).map((bullet, idx) => (
-            <div key={idx} className="flex items-start gap-2 text-slate-700 text-[11px] sm:text-xs leading-relaxed font-medium">
-              <span className="w-1.5 h-1.5 rounded-full bg-cyan-600 mt-1.5 flex-shrink-0" />
-              <span className="line-clamp-2">{bullet}</span>
-            </div>
-          ))}
+          {project.description ? (
+            <p className="text-slate-700 text-[11px] sm:text-xs leading-relaxed font-medium">
+              {project.description}
+            </p>
+          ) : (
+            project.bullets.slice(0, 2).map((bullet, idx) => (
+              <div key={idx} className="flex items-start gap-2 text-slate-700 text-[11px] sm:text-xs leading-relaxed font-medium">
+                <span className="w-1.5 h-1.5 rounded-full bg-cyan-600 mt-1.5 flex-shrink-0" />
+                <span className="line-clamp-2">{bullet}</span>
+              </div>
+            ))
+          )}
         </div>
 
         {/* Tech Stack Pills */}
         <div className="relative z-10 flex flex-wrap gap-1.5 pt-2 border-t border-slate-100">
-          {project.technologies.slice(0, 4).map((tech) => (
+          {project.technologies.slice(0, project.featured ? 5 : 4).map((tech) => (
             <span
               key={tech}
               className="px-2 py-0.5 bg-slate-100 text-slate-700 border border-slate-200 rounded-md text-[10px] font-mono font-semibold"
@@ -311,9 +318,9 @@ function ParallaxFanCard({
               {tech}
             </span>
           ))}
-          {project.technologies.length > 4 && (
+          {project.technologies.length > (project.featured ? 5 : 4) && (
             <span className="px-1.5 py-0.5 bg-slate-100 text-slate-500 border border-slate-200 rounded-md text-[10px] font-mono font-semibold">
-              +{project.technologies.length - 4}
+              +{project.technologies.length - (project.featured ? 5 : 4)}
             </span>
           )}
         </div>
@@ -423,6 +430,20 @@ export default function Projects() {
   };
 
   const projectsList = [
+    {
+      name: 'AI Resume Matcher – RAG & ATS Analyzer',
+      tagline: 'Semantic Resume-to-JD Alignment & Gap Analysis',
+      category: 'AI / RAG',
+      featured: true,
+      icon: Sparkles,
+      fallbackTitle: 'Semantic RAG Engine',
+      fallbackSubtitle: 'ATS Alignment & Keyword Gap Analysis',
+      description:
+        'Engineered a Retrieval-Augmented Generation (RAG) and ATS resume analyzer that evaluates semantic resume-to-job-description alignment, identifies keyword gaps, and delivers actionable optimization insights.',
+      technologies: ['Python', 'Groq', 'ChromaDB', 'Sentence Transformers', 'Streamlit'],
+      live: 'https://ats-resume-maker-y1p7.onrender.com/',
+      images: []
+    },
     {
       name: 'Styloop',
       tagline: 'AI-Powered Fashion Platform & Marketplace',
@@ -611,11 +632,28 @@ export default function Projects() {
                 )}
 
                 <div className="space-y-1.5 my-3">
-                  {project.bullets.map((bullet, idx) => (
-                    <div key={idx} className="flex items-start gap-2 text-slate-700 text-xs font-medium">
-                      <span className="w-1.5 h-1.5 rounded-full bg-cyan-600 mt-1.5 flex-shrink-0" />
-                      <span>{bullet}</span>
-                    </div>
+                  {project.description ? (
+                    <p className="text-slate-700 text-xs leading-relaxed font-medium">
+                      {project.description}
+                    </p>
+                  ) : (
+                    project.bullets.map((bullet, idx) => (
+                      <div key={idx} className="flex items-start gap-2 text-slate-700 text-xs font-medium">
+                        <span className="w-1.5 h-1.5 rounded-full bg-cyan-600 mt-1.5 flex-shrink-0" />
+                        <span>{bullet}</span>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                <div className="flex flex-wrap gap-1.5 pb-3">
+                  {project.technologies.slice(0, project.featured ? 5 : 4).map((tech) => (
+                    <span
+                      key={tech}
+                      className="px-2 py-0.5 bg-slate-100 text-slate-700 border border-slate-200 rounded-md text-[10px] font-mono font-semibold"
+                    >
+                      {tech}
+                    </span>
                   ))}
                 </div>
 

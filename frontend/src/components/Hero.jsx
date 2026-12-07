@@ -615,7 +615,7 @@ export default function Hero() {
                 KARAN<br />SHAKYA
               </h1>
               <p className="text-xs uppercase tracking-[0.25em] text-[#00E5FF]/80 font-bold pt-2">
-                AI, ML &amp; Full Stack Developer
+                Full-Stack MERN Developer &amp; AI Agent Engineer
               </p>
               <div className="flex items-center gap-1.5 text-xs font-mono text-[#00F0FF]/80 pt-1">
                 <svg className="w-3.5 h-3.5 text-[#00F0FF]" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
